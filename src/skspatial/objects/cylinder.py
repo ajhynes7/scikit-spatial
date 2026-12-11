@@ -633,10 +633,9 @@ class Cylinder(_BaseSpatial, _ToPointsMixin):
         axis = Line(point=center, direction=unit_vector)
         points_1d = axis.transform_points(points)
         point_a = axis.project_point(points[np.argmin(points_1d)])
-        length = point_a.distance_point(center) * 2
-        vector_ab = unit_vector * length
+        point_b = axis.project_point(points[np.argmax(points_1d)])
 
-        return cls(point_a, vector_ab, radius)
+        return cls.from_points(point_a, point_b, radius)
 
     def plot_3d(self, ax_3d, n_along_axis: int = 100, n_angles: int = 30, **kwargs) -> None:
         """
