@@ -325,6 +325,53 @@ def test_best_fit(points, vector_expected, radius_expected):
 
 
 @pytest.mark.parametrize(
+    ("points", "vector_expected", "radius_expected"),
+    [
+        (
+            [
+                [2, 0, 0],
+                [0, 2, 0],
+                [-2, 0, 0],
+                [0, -2, 0],
+                [2, 0, 1],
+                [0, 2, 1],
+                [2, 0, 4],
+                [0, 2, 4],
+                [0, -2, 4],
+            ],
+            Vector([0, 0, 4]),
+            2.0,
+        ),
+        (
+            [
+                [2, 0, 0],
+                [0, 2, 0],
+                [0, -2, 0],
+                [2, 0, 3],
+                [0, 2, 3],
+                [2, 0, 4],
+                [0, 2, 4],
+                [-2, 0, 4],
+                [0, -2, 4],
+            ],
+            Vector([0, 0, 4]),
+            2.0,
+        ),
+    ],
+)
+def test_best_fit_asymmetric_points(points, vector_expected, radius_expected):
+    cylinder = Cylinder.best_fit(points)
+
+    assert isclose(cylinder.vector.norm(), vector_expected.norm(), rel_tol=1e-6)
+    assert cylinder.vector.is_parallel(vector_expected)
+    assert math.isclose(cylinder.radius, radius_expected, rel_tol=1e-6)
+    assert {tuple(cylinder.point.round(6)), tuple((cylinder.point + cylinder.vector).round(6))} == {
+        (0.0, 0.0, 0.0),
+        (0.0, 0.0, 4.0),
+    }
+
+
+@pytest.mark.parametrize(
     ("points", "message_expected"),
     [
         ([[1, 0], [-1, 0], [0, 1]], "The points must be 3D."),
