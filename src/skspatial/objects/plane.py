@@ -728,7 +728,8 @@ class Plane(_BaseLinePlane, _ToPointsMixin):
         return_error : bool, optional
             If True, also return a value representing the error of the fit (default False).
         kwargs : dict, optional
-            Additional keywords passed to :func:`numpy.linalg.svd`
+            Additional keywords passed to :func:`numpy.linalg.svd`.
+            `full_matrices` defaults to False here.
 
         Returns
         -------
@@ -781,6 +782,7 @@ class Plane(_BaseLinePlane, _ToPointsMixin):
 
         points_centered, centroid = points.mean_center(return_centroid=True)
 
+        kwargs.setdefault("full_matrices", False)
         U, S, _ = np.linalg.svd(points_centered.T, **kwargs)
         normal = Vector(U[:, 2])
 

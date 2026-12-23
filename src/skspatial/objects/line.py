@@ -680,7 +680,8 @@ class Line(_BaseLinePlane):
         return_error : bool, optional
             If True, also return a value representing the error of the fit (default False).
         kwargs : dict, optional
-            Additional keywords passed to :func:`numpy.linalg.svd`
+            Additional keywords passed to :func:`numpy.linalg.svd`.
+            `full_matrices` defaults to False here.
 
         Returns
         -------
@@ -721,6 +722,7 @@ class Line(_BaseLinePlane):
 
         points_centered, centroid = points_spatial.mean_center(return_centroid=True)
 
+        kwargs.setdefault("full_matrices", False)
         _, S, Vh = np.linalg.svd(points_centered, **kwargs)
 
         direction = Vh[0, :]
