@@ -45,6 +45,8 @@ def test_failure(point_a, point_b):
         (LineSegment([2, 4], [3, 3]), [3, 3], True),
         (LineSegment([2, 4], [3, 3]), [2.5, 3.5], True),
         (LineSegment([2, 4], [3, 3]), [3, 4], False),
+        (LineSegment([0, 0], [1, 0]), [1e-15, 1e-15], True),
+        (LineSegment([0, 0], [1, 0]), [-1e-3, 0], False),
     ],
 )
 def test_contains_point(segment, point, bool_expected):
@@ -72,6 +74,13 @@ def test_contains_point_with_tolerance(segment, point, bool_expected):
         (LineSegment([0, 0], [1, 0]), LineSegment([0, 0], [0, 1]), [0, 0]),
         (LineSegment([-1, 0], [1, 0]), LineSegment([0, -1], [0, 1]), [0, 0]),
         (LineSegment([0, 0], [2, 0]), LineSegment([1, 0], [1, 1]), [1, 0]),
+        (LineSegment([3.4, -1.5], [-7.0, -1.3]), LineSegment([2.7, 9.3], [-7.0, -1.3]), [-7.0, -1.3]),
+        (LineSegment([0, 0], [1, 1]), LineSegment([0.1, 0.2], [0.7, 0.7]), [0.7, 0.7]),
+        (
+            LineSegment([-4.0, 6.3, -8.2], [2.0, 4.6, -6.2]),
+            LineSegment([-8.9, -4.5, 3.1], [-2.2, 5.79, -7.6]),
+            [-2.2, 5.79, -7.6],
+        ),
     ],
 )
 def test_intersect_line_segment(segment_a, segment_b, array_expected):
