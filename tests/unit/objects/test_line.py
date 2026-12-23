@@ -1,4 +1,5 @@
 import math
+import tracemalloc
 
 import numpy as np
 import pytest
@@ -355,6 +356,18 @@ def test_best_fit_with_error(points, line_expected, error_expected):
 def test_best_fit_failure(points, message_expected):
     with pytest.raises(ValueError, match=message_expected):
         Line.best_fit(points)
+
+
+def test_best_fit_memory():
+    points = np.random.default_rng(0).random((2000, 3))
+
+    tracemalloc.start()
+    Line.best_fit(points)
+    _, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+
+    # An unused 2000 x 2000 SVD factor alone takes 32 MB.
+    assert peak < 10e6
 
 
 @pytest.mark.parametrize(
