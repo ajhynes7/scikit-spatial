@@ -1,6 +1,7 @@
 import math
 from math import isclose, pi, sqrt
 
+import numpy as np
 import pytest
 from skspatial.objects import Cylinder, Line, Point, Points, Vector
 
@@ -369,6 +370,24 @@ def test_best_fit_asymmetric_points(points, vector_expected, radius_expected):
         (0.0, 0.0, 0.0),
         (0.0, 0.0, 4.0),
     }
+
+
+def test_best_fit_short_tilted_cylinder():
+    # Points exactly on a cylinder of radius 2 and length 3, with its axis at 45 degrees between x and z.
+    axis = np.array([-1, 0, 1]) / math.sqrt(2)
+    u = np.array([1, 0, 1]) / math.sqrt(2)
+    v = np.array([0, 1, 0])
+    points = [
+        t * axis + 2 * (math.cos(theta) * u + math.sin(theta) * v)
+        for t in (0, 1.5, 3)
+        for theta in np.linspace(0, 2 * np.pi, 8, endpoint=False)
+    ]
+
+    cylinder = Cylinder.best_fit(points)
+
+    assert math.isclose(cylinder.radius, 2, rel_tol=1e-6)
+    assert math.isclose(cylinder.length(), 3, rel_tol=1e-6)
+    assert cylinder.vector.is_parallel(axis)
 
 
 @pytest.mark.parametrize(

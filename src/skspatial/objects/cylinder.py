@@ -526,11 +526,15 @@ class Cylinder(_BaseSpatial, _ToPointsMixin):
 
         """
 
-        def _best_fit(points_centered: Points, centroid: Point) -> Tuple[Vector, Point, float, float]:
+        def _best_fit(
+            points_centered: Points,
+            centroid: Point,
+            initial_direction: np.ndarray,
+        ) -> Tuple[Vector, Point, float, float]:
             """Return the cylinder of best fit for a set of 3D points."""
             best_fit = minimize(
                 lambda x: _compute_g(_spherical_to_cartesian(_SphericalCoordinates(x[0], x[1])), points_centered),
-                x0=_compute_initial_direction(points_centered),
+                x0=initial_direction,
                 method="Powell",
             )
 
@@ -539,14 +543,12 @@ class Cylinder(_BaseSpatial, _ToPointsMixin):
 
             return direction, center, _compute_radius(direction, points_centered), best_fit.fun
 
-        def _compute_initial_direction(points: Points) -> np.ndarray:
-            """Compute the initial direction as the best fit line."""
-            line_best_fit = cast(Line, Line.best_fit(points))
+        def _compute_initial_directions(points: Points) -> List[np.ndarray]:
+            """Compute the initial directions as the principal axes of the points."""
+            principal_axes = np.linalg.svd(points, full_matrices=False)[2]
+            spherical_coordinates = [_cartesian_to_spherical(*axis) for axis in principal_axes]
 
-            initial_direction = line_best_fit.vector.unit()
-            spherical_coordinates = _cartesian_to_spherical(*initial_direction)
-
-            return np.array([spherical_coordinates.theta, spherical_coordinates.phi])
+            return [np.array([coordinates.theta, coordinates.phi]) for coordinates in spherical_coordinates]
 
         def _compute_projection_matrix(direction: Vector) -> np.ndarray:
             return np.identity(3) - np.dot(np.reshape(direction, (3, 1)), np.reshape(direction, (1, 3)))
@@ -629,7 +631,16 @@ class Cylinder(_BaseSpatial, _ToPointsMixin):
             raise ValueError("The points must not be coplanar.")
 
         points_centered, centroid = points.mean_center(return_centroid=True)
-        unit_vector, center, radius, _ = _best_fit(points_centered, centroid)
+
+        # The best fit line is not the axis of a short cylinder, so start the search from each principal axis.
+        fits = [_best_fit(points_centered, centroid, start) for start in _compute_initial_directions(points_centered)]
+        best = min(fits, key=lambda fit: fit[3])
+
+        # Small point sets can have several exact fits.
+        # Keep the fit that starts from the best fit line unless another one is clearly better.
+        tolerance = 1e-9 * np.sum(points_centered**2) ** 2 / len(points)
+        unit_vector, center, radius, _ = best if best[3] < fits[0][3] - tolerance else fits[0]
+
         axis = Line(point=center, direction=unit_vector)
         points_1d = axis.transform_points(points)
         point_a = axis.project_point(points[np.argmin(points_1d)])
