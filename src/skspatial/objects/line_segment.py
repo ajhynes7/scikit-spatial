@@ -98,6 +98,12 @@ class LineSegment(_BaseSpatial):
         if vector_a.is_zero(**kwargs) or vector_b.is_zero(**kwargs):
             return True
 
+        # A computed intersection at an endpoint differs from it by rounding error.
+        tol_endpoint = 1e-9 * self.point_a.distance_point(self.point_b)
+
+        if min(vector_a.norm(), vector_b.norm()) <= tol_endpoint:
+            return True
+
         similarity = vector_a.cosine_similarity(vector_b)
 
         return math.isclose(similarity, -1, **kwargs)
