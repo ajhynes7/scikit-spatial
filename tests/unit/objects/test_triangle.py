@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from math import atan, degrees, isclose, radians, sqrt
 
+import numpy as np
 import pytest
 from skspatial.objects import Line, Triangle
 from skspatial.typing import array_like
@@ -184,3 +185,14 @@ def test_failure_line(basic_triangle, string):
 
     with pytest.raises(ValueError, match=message):
         basic_triangle.length(string)
+
+
+@pytest.mark.parametrize("offset", [(0, 0, 0), (500_000, 5_000_000, 0)])
+def test_orthocenter_3d(offset):
+    """Rounding error must not make the altitudes of a 3D triangle look skew."""
+    points = np.add([[0.1, 0.2, 0.3], [4.1, 0.5, 1.7], [1.3, 3.9, 2.2]], offset)
+    orthocenter = Triangle(*points).orthocenter()
+
+    for i in range(3):
+        side = points[(i + 2) % 3] - points[(i + 1) % 3]
+        assert np.dot(orthocenter - points[i], side) == pytest.approx(0, abs=1e-6)
