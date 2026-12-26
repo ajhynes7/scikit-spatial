@@ -505,6 +505,8 @@ class Triangle(_BaseSpatial):
         ----------
         kwargs : dict, optional
             Additional keywords passed to :meth:`Line.intersect_line`.
+            The coplanarity check is skipped by default,
+            because the altitudes lie in the plane of the triangle.
 
         Returns
         -------
@@ -524,6 +526,9 @@ class Triangle(_BaseSpatial):
         """
         line_alt_a = self.altitude('A')
         line_alt_b = self.altitude('B')
+
+        # Rounding error can make the altitudes of a 3D triangle look skew.
+        kwargs.setdefault('check_coplanar', False)
 
         return line_alt_a.intersect_line(line_alt_b, **kwargs)
 
