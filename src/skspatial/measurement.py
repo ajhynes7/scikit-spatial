@@ -153,10 +153,22 @@ def area_signed(points: array_like) -> float:
     if n_points < 3:
         raise ValueError("There must be at least 3 points.")
 
-    X = np.array(points[:, 0])
-    Y = np.array(points[:, 1])
+    coordinates = np.ascontiguousarray(points.T)
+    lower = coordinates.min(axis=1)
+    upper = coordinates.max(axis=1)
+    if np.issubdtype(coordinates.dtype, np.integer):
+        # Each edge contributes at most two products of coordinate differences.
+        # Fall back to Python integers if the signed sum could overflow.
+        span = max(int(upper[i]) - int(lower[i]) for i in range(2))
+        dtype = np.dtype(np.int64 if 2 * n_points * span**2 <= np.iinfo(np.int64).max else object)
+        origin = lower
+    else:
+        dtype = np.result_type(coordinates.dtype, float)
+        # Subtract a shared offset only when the coordinates are within a factor
+        # of two on that axis, so translation cannot round away a short edge.
+        origin = np.where((lower >= upper / 2) | (upper <= lower / 2), lower, 0)
 
-    indices = np.arange(n_points)
-    indices_offset = indices - 1
-
-    return 0.5 * np.sum(X[indices_offset] * Y[indices] - X[indices] * Y[indices_offset])
+    X, Y = np.subtract(coordinates, origin[:, None], dtype=dtype)
+    edges = X[:-1] * Y[1:] - X[1:] * Y[:-1]
+    closing_edge = X[-1] * Y[0] - X[0] * Y[-1]
+    return 0.5 * (np.sum(edges) + closing_edge)

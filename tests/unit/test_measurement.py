@@ -55,6 +55,14 @@ def test_volume_tetrahedron(array_a, array_b, array_c, array_d, volume_expected)
         ([[3, -2], [6, -3], [10, -1], [8, 4], [4, 3], [1, 1]], 39.5),
         # Clockwise non-convex polygon
         ([[5, -2], [1, -1], [0, 4], [6, 6], [3, 3]], -22),
+        # Unit square far from the origin
+        (np.array([[0, 0], [1, 0], [1, 1], [0, 1]]) + 1e8, 1),
+        # Moving the origin to the first vertex would erase the short edge.
+        ([[1e16, 1e16], [0, 0], [1, 0]], 5e15),
+        # Clockwise triangle with unsigned coordinates
+        (np.array([[0, 0], [0, 4], [3, 0]], dtype=np.uint16), -6),
+        # Twice the area exceeds the range of a signed 64-bit integer.
+        (np.array([[0, 0], [1, 0], [1, 1], [0, 1]], dtype=np.int64) * 3_000_000_000, 9e18),
         # Self-overlapping polygon
         ([[-4, 4], [-4, 1], [2, 4], [2, 1]], 0),
     ],
