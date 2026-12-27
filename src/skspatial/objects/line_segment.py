@@ -54,8 +54,13 @@ class LineSegment(_BaseSpatial):
         self.point_a = Point(point_a)
         self.point_b = Point(point_b)
 
+        if self.point_a.dimension != self.point_b.dimension:
+            raise ValueError("The endpoints must have the same dimension.")
+
         if self.point_a.is_close(self.point_b):
             raise ValueError("The endpoints must not be equal.")
+
+        self.dimension = self.point_a.dimension
 
     def __repr__(self) -> str:
         repr_point_a = np.array_repr(self.point_a)
