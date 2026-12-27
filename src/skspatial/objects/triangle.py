@@ -505,7 +505,7 @@ class Triangle(_BaseSpatial):
         ----------
         kwargs : dict, optional
             Additional keywords passed to :meth:`Line.intersect_line`.
-            The coplanarity check is skipped by default,
+            `check_coplanar` is False by default,
             because the altitudes lie in the plane of the triangle.
 
         Returns
