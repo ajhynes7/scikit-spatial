@@ -63,13 +63,18 @@ class LineSegment(_BaseSpatial):
 
         return f"LineSegment(point_a={repr_point_a}, point_b={repr_point_b})"
 
-    def contains_point(self, point: array_like, **kwargs) -> bool:
+    def contains_point(self, point: array_like, tol_endpoint: float = 1e-9, **kwargs) -> bool:
         """
         Check if a point is on the line segment.
 
         Parameters
         ----------
         point : array_like
+        tol_endpoint : float, optional
+            Maximum distance to an endpoint at which the point is regarded as this endpoint (default 1e-9).
+            It is relative to the length of the segment.
+        kwargs : dict, optional
+            Additional keywords passed to :func:`math.isclose`.
 
         Returns
         -------
@@ -91,6 +96,11 @@ class LineSegment(_BaseSpatial):
         >>> segment.contains_point([0, 1])
         False
 
+        >>> segment.contains_point([-0.01, 0])
+        False
+        >>> segment.contains_point([-0.01, 0], tol_endpoint=0.1)
+        True
+
         """
         vector_a = Vector.from_points(point, self.point_a)
         vector_b = Vector.from_points(point, self.point_b)
@@ -99,16 +109,16 @@ class LineSegment(_BaseSpatial):
             return True
 
         # A computed intersection at an endpoint differs from it by rounding error.
-        tol_endpoint = 1e-9 * self.point_a.distance_point(self.point_b)
+        length = self.point_a.distance_point(self.point_b)
 
-        if min(vector_a.norm(), vector_b.norm()) <= tol_endpoint:
+        if min(vector_a.norm(), vector_b.norm()) <= tol_endpoint * length:
             return True
 
         similarity = vector_a.cosine_similarity(vector_b)
 
         return math.isclose(similarity, -1, **kwargs)
 
-    def intersect_line_segment(self, other: LineSegment, **kwargs) -> Point:
+    def intersect_line_segment(self, other: LineSegment, tol_endpoint: float = 1e-9, **kwargs) -> Point:
         """
         Intersect the line segment with another.
 
@@ -116,6 +126,8 @@ class LineSegment(_BaseSpatial):
         ----------
         other : LineSegment
 
+        tol_endpoint : float, optional
+            Tolerance at the endpoints, passed to :meth:`contains_point` (default 1e-9).
         kwargs : dict, optional
             Additional keyword arguments passed to :meth:`Line.intersect_line`.
 
@@ -152,8 +164,8 @@ class LineSegment(_BaseSpatial):
 
         point_intersection = line_a.intersect_line(line_b, **kwargs)
 
-        point_on_segment_a = self.contains_point(point_intersection)
-        point_on_segment_b = other.contains_point(point_intersection)
+        point_on_segment_a = self.contains_point(point_intersection, tol_endpoint=tol_endpoint)
+        point_on_segment_b = other.contains_point(point_intersection, tol_endpoint=tol_endpoint)
 
         if not (point_on_segment_a and point_on_segment_b):
             raise ValueError("The line segments must intersect.")

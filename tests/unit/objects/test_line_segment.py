@@ -88,6 +88,19 @@ def test_intersect_line_segment(segment_a, segment_b, array_expected):
     assert point_intersection.is_close(array_expected)
 
 
+def test_tol_endpoint():
+    segment_a = LineSegment([0, 0], [1, 0])
+    segment_b = LineSegment([1.01, 0], [1.01, 1])
+
+    assert not segment_a.contains_point([1.01, 0])
+    assert segment_a.contains_point([1.01, 0], tol_endpoint=0.1)
+
+    with pytest.raises(ValueError, match=LINE_SEGMENTS_MUST_INTERSECT):
+        segment_a.intersect_line_segment(segment_b)
+
+    assert segment_a.intersect_line_segment(segment_b, tol_endpoint=0.1).is_close([1.01, 0])
+
+
 @pytest.mark.parametrize(
     ("segment_a", "segment_b", "message_expected"),
     [
