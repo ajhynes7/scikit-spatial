@@ -50,18 +50,24 @@ def test_dimension_of_slice():
     points = Points([[0, 0, 0], [0, 0, 0]])
 
     assert points.dimension == 3
-    assert points[:, :3].dimension == 3
-    assert points[:, :2].dimension == 2
-    assert points[:, :1].dimension == 1
 
-    assert points[:0, :].dimension == 3
-    assert points[:1, :].dimension == 3
-    assert points[:2, :].dimension == 3
+    _assert_slice_dimension(points[:, :3], 3)
+    _assert_slice_dimension(points[:, :2], 2)
+    _assert_slice_dimension(points[:, :1], 1)
+
+    _assert_slice_dimension(points[:0, :], 3)
+    _assert_slice_dimension(points[:1, :], 3)
+    _assert_slice_dimension(points[:2, :], 3)
 
     # The points are no longer a 2D array,
     # so the dimension becomes the length of the 1D array.
-    assert points[:, 0].dimension == 2
-    assert points[0, :].dimension == 3
+    _assert_slice_dimension(points[:, 0], 2)
+    _assert_slice_dimension(points[0, :], 3)
+
+
+def _assert_slice_dimension(result: np.ndarray, dimension_expected: int) -> None:
+    assert isinstance(result, Points)
+    assert result.dimension == dimension_expected
 
 
 @pytest.mark.parametrize(
