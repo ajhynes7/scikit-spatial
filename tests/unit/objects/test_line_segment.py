@@ -23,11 +23,30 @@ def test_initialize(point_a, point_b):
 
 @pytest.mark.parametrize(
     ("point_a", "point_b"),
+    [([0, 0], [1]), ([-1, -1], [-1, -1, -1])],
+)
+def test_points_must_have_same_dimension(point_a, point_b):
+    with pytest.raises(ValueError, match="The endpoints must have the same dimension."):
+        LineSegment(point_a, point_b)
+
+
+@pytest.mark.parametrize(
+    ("point_a", "point_b"),
     [([0, 0], [0, 0]), ([-1, -1], [-1, -1]), ([2, 2, 2], [2, 2, 2])],
 )
-def test_failure(point_a, point_b):
+def test_points_must_not_be_equal(point_a, point_b):
     with pytest.raises(ValueError, match="The endpoints must not be equal."):
         LineSegment(point_a, point_b)
+
+
+@pytest.mark.parametrize(
+    ("point_a", "point_b", "dimension_expected"),
+    [([0, 0], [1, 0], 2), ([0, 0, 0], [1, 1, 1], 3), ([0], [1], 1)],
+)
+def test_dimension(point_a, point_b, dimension_expected):
+    segment = LineSegment(point_a, point_b)
+
+    assert segment.dimension == dimension_expected
 
 
 @pytest.mark.parametrize(

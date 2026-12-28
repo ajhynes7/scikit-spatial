@@ -561,7 +561,9 @@ class Cylinder(_BaseSpatial, _ToPointsMixin):
             )
 
         def _compute_a_matrix(input_samples: List[np.ndarray]) -> np.ndarray:
-            return sum(np.dot(np.reshape(sample, (3, 1)), np.reshape(sample, (1, 3))) for sample in input_samples)
+            return np.array(
+                sum(np.dot(np.reshape(sample, (3, 1)), np.reshape(sample, (1, 3))) for sample in input_samples),
+            )
 
         def _compute_a_hat_matrix(a_matrix: np.ndarray, skew_matrix: np.ndarray) -> np.ndarray:
             return np.dot(skew_matrix, np.dot(a_matrix, np.transpose(skew_matrix)))
@@ -571,6 +573,7 @@ class Cylinder(_BaseSpatial, _ToPointsMixin):
             skew_matrix = _compute_skew_matrix(direction)
             input_samples = [np.dot(projection_matrix, x) for x in points]
             a_matrix = _compute_a_matrix(input_samples)
+
             a_hat_matrix = _compute_a_hat_matrix(a_matrix, skew_matrix)
 
             u = sum(np.dot(sample, sample) for sample in input_samples) / len(points)
