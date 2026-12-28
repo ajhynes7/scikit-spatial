@@ -47,6 +47,13 @@ dev = [
     "pytest>=8.3.3",
     "ruff>=0.8.4",
 ]
+docs = [
+    "numpydoc==1.5.0",
+    "setuptools==69.0.3",
+    "sphinx-bootstrap-theme==0.8.1",
+    "sphinx-gallery==0.9.0",
+    "sphinx==6.2.0",
+]
 
 [project.urls]
 repository = "https://github.com/ajhynes7/scikit-spatial"
