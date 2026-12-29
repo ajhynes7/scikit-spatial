@@ -547,3 +547,18 @@ def test_to_mesh_vertical_custom_limits(normal, points_expected):
     points = np.column_stack([coordinates.ravel() for coordinates in mesh])
 
     np.testing.assert_allclose(points, points_expected)
+
+
+@pytest.mark.parametrize(
+    ("normal", "normal_noisy"),
+    [
+        ([1, -1, 0], [1, -1, 4e-17]),
+        ([0, 1, 0], [0, 1, 4e-17]),
+        ([1, 0, 0], [1, 4e-17, 0]),
+    ],
+)
+def test_to_mesh_nearly_vertical(normal, normal_noisy):
+    mesh = Plane([1, 20, 300], normal_noisy).to_mesh()
+    mesh_expected = Plane([1, 20, 300], normal).to_mesh()
+
+    np.testing.assert_allclose(mesh, mesh_expected)
