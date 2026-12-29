@@ -232,16 +232,19 @@ class Sphere(_BaseSphere, _ToPointsMixin):
         if points.affine_rank() != 3:
             raise ValueError("The points must not be in a plane.")
 
+        # Fit relative to the centroid so that large coordinates do not cancel.
+        points_centered, centroid = points.mean_center(return_centroid=True)
+
         n = points.shape[0]
-        A = np.hstack((2 * points, np.ones((n, 1))))
-        b = (points**2).sum(axis=1)
+        A = np.hstack((2 * points_centered, np.ones((n, 1))))
+        b = (points_centered**2).sum(axis=1)
 
         c, _, _, _ = np.linalg.lstsq(A, b, rcond=None)
 
         center = c[:3]
         radius = float(np.sqrt(np.dot(center, center) + c[3]))
 
-        return cls(center, radius)
+        return cls(centroid + center, radius)
 
     def to_mesh(self, n_angles: int = 30) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """
