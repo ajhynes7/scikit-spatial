@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional, Tuple, cast
+from typing import Literal, Optional, Tuple, cast, overload
 
 import numpy as np
 
@@ -701,11 +701,32 @@ class Plane(_BaseLinePlane, _ToPointsMixin):
 
         return Line(point_line, direction_line)
 
+    @overload
     @classmethod
     def best_fit(
         cls,
         points: array_like,
         tol: Optional[float] = None,
+        *,
+        return_error: Literal[False] = False,
+    ) -> Plane: ...
+
+    @overload
+    @classmethod
+    def best_fit(
+        cls,
+        points: array_like,
+        tol: Optional[float] = None,
+        *,
+        return_error: Literal[True],
+    ) -> tuple[Plane, float]: ...
+
+    @classmethod
+    def best_fit(
+        cls,
+        points: array_like,
+        tol: Optional[float] = None,
+        *,
         return_error: bool = False,
         **kwargs,
     ) -> Plane | tuple[Plane, float]:
