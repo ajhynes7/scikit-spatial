@@ -105,7 +105,7 @@ class Circle(_BaseSphere):
         >>> from skspatial.objects import Circle
 
         >>> Circle.from_points([-1, 0], [0, 1], [1, 0])
-        Circle(point=Point([-0.,  0.]), radius=1.0)
+        Circle(point=Point([0., 0.]), radius=1.0)
 
         >>> Circle.from_points([1, 0, 0], [0, 1], [1, 0])
         Traceback (most recent call last):
@@ -118,14 +118,6 @@ class Circle(_BaseSphere):
         ValueError: The points must not be collinear.
 
         """
-
-        def _minor(array, i: int, j: int):
-            subarray = array[
-                np.array(list(range(i)) + list(range(i + 1, array.shape[0])))[:, np.newaxis],
-                np.array(list(range(j)) + list(range(j + 1, array.shape[1]))),
-            ]
-            return np.linalg.det(subarray)
-
         point_a = Point(point_a)
         point_b = Point(point_b)
         point_c = Point(point_c)
@@ -136,30 +128,15 @@ class Circle(_BaseSphere):
         if Points([point_a, point_b, point_c]).are_collinear(**kwargs):
             raise ValueError("The points must not be collinear.")
 
-        x_a, y_a = point_a
-        x_b, y_b = point_b
-        x_c, y_c = point_c
+        # Solve relative to point A so that large coordinates do not cancel.
+        origin = np.array(point_a, dtype=float)
+        chords = np.array([point_b - origin, point_c - origin])
 
-        matrix = np.array(
-            [
-                [0, 0, 0, 1],
-                [x_a**2 + y_a**2, x_a, y_a, 1],
-                [x_b**2 + y_b**2, x_b, y_b, 1],
-                [x_c**2 + y_c**2, x_c, y_c, 1],
-            ],
-        )
+        # A circle through 0 and p has a center c with 2 p . c = p . p.
+        center = np.linalg.solve(2 * chords, (chords**2).sum(axis=1))
+        radius = float(np.linalg.norm(center))
 
-        M_00 = _minor(matrix, 0, 0)
-        M_01 = _minor(matrix, 0, 1)
-        M_02 = _minor(matrix, 0, 2)
-        M_03 = _minor(matrix, 0, 3)
-
-        x = 0.5 * M_01 / M_00
-        y = -0.5 * M_02 / M_00
-
-        radius = math.sqrt(x**2 + y**2 + M_03 / M_00)
-
-        return cls([x, y], radius)
+        return cls(origin + center, radius)
 
     @np_float
     def circumference(self) -> float:
@@ -453,15 +430,18 @@ class Circle(_BaseSphere):
         if points.affine_rank() != 2:
             raise ValueError("The points must not be collinear.")
 
+        # Fit relative to the centroid so that large coordinates do not cancel.
+        points_centered, centroid = points.mean_center(return_centroid=True)
+
         n = points.shape[0]
-        A = np.hstack((2 * points, np.ones((n, 1))))
-        b = (points**2).sum(axis=1)
+        A = np.hstack((2 * points_centered, np.ones((n, 1))))
+        b = (points_centered**2).sum(axis=1)
         c = np.linalg.lstsq(A, b, rcond=None)[0]
 
         center = c[:2]
         radius = np.sqrt(c[2] + c[0] ** 2 + c[1] ** 2)
 
-        return cls(center, radius)
+        return cls(centroid + center, radius)
 
     def plot_2d(self, ax_2d, **kwargs) -> None:
         """

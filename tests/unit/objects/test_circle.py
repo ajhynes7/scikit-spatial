@@ -45,6 +45,25 @@ def test_from_points(point_a, point_b, point_c, circle_expected):
     assert math.isclose(circle.radius, circle_expected.radius)
 
 
+@pytest.mark.parametrize("offset", [5e5, 4.5e6])
+def test_from_points_far_from_origin(offset):
+    center = np.array([offset, offset])
+
+    circle = Circle.from_points(center + [10, 0], center + [0, 10], center + [-10, 0])
+
+    assert circle.point.is_close(center)
+    assert math.isclose(circle.radius, 10, rel_tol=1e-6)
+
+
+def test_from_points_int32():
+    points = np.array([[50000, 0], [0, 50000], [-50000, 0]], dtype=np.int32)
+
+    circle = Circle.from_points(*points)
+
+    assert circle.point.is_close([0, 0], abs_tol=1e-6)
+    assert math.isclose(circle.radius, 50000, rel_tol=1e-6)
+
+
 @pytest.mark.parametrize(
     ("point_a", "point_b", "point_c", "message_expected"),
     [
@@ -175,6 +194,20 @@ def test_best_fit(points, circle_expected):
 def test_best_fit_failure(points, message_expected):
     with pytest.raises(ValueError, match=message_expected):
         Circle.best_fit(points)
+
+
+@pytest.mark.parametrize(
+    ("center", "radius", "dtype"),
+    [([4.5e6, 4.5e6], 1, float), ([0, 0], 50000, np.int32)],
+)
+def test_best_fit_large_values(center, radius, dtype):
+    directions = np.array([[1, 0], [0, 1], [-1, 0], [0, -1]])
+    points = (np.array(center) + radius * directions).astype(dtype)
+
+    circle = Circle.best_fit(points)
+
+    assert circle.point.is_close(center, abs_tol=1e-6)
+    assert math.isclose(circle.radius, radius, rel_tol=1e-6)
 
 
 @pytest.mark.parametrize(
