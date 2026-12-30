@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional, Tuple, cast
+from typing import Literal, Optional, Tuple, cast, overload
 
 import numpy as np
 
@@ -701,11 +701,32 @@ class Plane(_BaseLinePlane, _ToPointsMixin):
 
         return Line(point_line, direction_line)
 
+    @overload
     @classmethod
     def best_fit(
         cls,
         points: array_like,
         tol: Optional[float] = None,
+        *,
+        return_error: Literal[False] = False,
+    ) -> Plane: ...
+
+    @overload
+    @classmethod
+    def best_fit(
+        cls,
+        points: array_like,
+        tol: Optional[float] = None,
+        *,
+        return_error: Literal[True],
+    ) -> tuple[Plane, float]: ...
+
+    @classmethod
+    def best_fit(
+        cls,
+        points: array_like,
+        tol: Optional[float] = None,
+        *,
         return_error: bool = False,
         **kwargs,
     ) -> Plane | tuple[Plane, float]:
@@ -835,9 +856,15 @@ class Plane(_BaseLinePlane, _ToPointsMixin):
         """
         a, b, c, d = self.cartesian()
 
-        if c != 0:
+        # A component which is only rounding error must count as zero.
+        # Dividing by it would stretch the mesh to huge coordinates.
+        tolerance = 1e-9 * self.normal.norm()
+        solve_for_z = abs(c) > tolerance
+        solve_for_y = abs(b) > tolerance
+
+        if solve_for_z:
             x_center, y_center = self.point[:2]
-        elif b != 0:
+        elif solve_for_y:
             x_center, y_center = self.point[[0, 2]]
         else:
             x_center, y_center = self.point[1:]
@@ -847,10 +874,10 @@ class Plane(_BaseLinePlane, _ToPointsMixin):
 
         X, Y = np.meshgrid(values_x, values_y)
 
-        if c != 0:
+        if solve_for_z:
             Z = -(a * X + b * Y + d) / c
 
-        elif b != 0:
+        elif solve_for_y:
             Z = -(a * X + c * Y + d) / b
             X, Y, Z = X, Z, Y
 

@@ -140,6 +140,20 @@ def test_best_fit_failure(points, message_expected):
 
 
 @pytest.mark.parametrize(
+    ("center", "radius", "dtype"),
+    [([4.5e6, 4.5e6, 4.5e6], 1, float), ([0, 0, 0], 50000, np.int32)],
+)
+def test_best_fit_large_values(center, radius, dtype):
+    directions = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]])
+    points = (np.array(center) + radius * directions).astype(dtype)
+
+    sphere = Sphere.best_fit(points)
+
+    assert sphere.point.is_close(center, abs_tol=1e-6)
+    assert math.isclose(sphere.radius, radius, rel_tol=1e-6)
+
+
+@pytest.mark.parametrize(
     ("sphere", "line", "point_a_expected", "point_b_expected"),
     [
         (Sphere([0, 0, 0], 1), Line([0, 0, 0], [1, 0, 0]), [-1, 0, 0], [1, 0, 0]),
