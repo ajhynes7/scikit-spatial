@@ -96,7 +96,7 @@ class Vector(_BaseArray1D):
         Vector([ 4,  6, -1])
 
         """
-        array_vector_ab = cast(np.ndarray, np.subtract(point_b, point_a))
+        array_vector_ab = np.subtract(point_b, point_a)
 
         return cls(array_vector_ab)
 

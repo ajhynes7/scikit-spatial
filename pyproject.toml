@@ -42,10 +42,11 @@ plotting = ["matplotlib>=3"]
 
 [dependency-groups]
 dev = [
-    "zuban>=0.11.2",
+    "pyrefly>=1.5.3",
     "pytest-cov>=5.0.0",
     "pytest>=8.3.3",
     "ruff>=0.8.4",
+    "scipy-stubs; python_version >= '3.11'",
 ]
 docs = [
     "numpydoc==1.5.0",
@@ -64,10 +65,6 @@ packages = ["src/skspatial"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
-
-[tool.zuban]
-mode = "default"
-exclude = ["docs/"]
 
 [tool.ruff]
 line-length = 120
@@ -119,3 +116,10 @@ convention = "numpy"
 
 [tool.ruff.format]
 quote-style = "preserve"
+
+[tool.pyrefly]
+search-path = ["src", "."]
+project-includes = [
+    "**/*.py*",
+    "**/*.ipynb",
+]

@@ -1,6 +1,6 @@
 """Private base classes for arrays."""
 
-from typing import Type, TypeVar
+from typing import Any, Type, TypeVar
 
 import numpy as np
 
@@ -31,7 +31,7 @@ class _BaseArray(np.ndarray, _BaseSpatial):
 
         return obj
 
-    def __array_wrap__(self, array, context=None, return_scalar: bool = False):
+    def __array_wrap__(self, array, context=None, return_scalar: bool = False) -> Any:
         """
         Return regular :class:`numpy.ndarray` when default NumPy method is called.
 
