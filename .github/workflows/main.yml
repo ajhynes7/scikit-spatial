@@ -36,7 +36,7 @@ jobs:
         run: uv run --locked pytest tests/unit/ --cov=skspatial --cov-report=xml
 
       - name: Check types
-        run: uv run --locked --extra plotting zuban check
+        run: uv run --locked --group docs --extra plotting pyrefly check
 
       - name: Test README
         run: uv run --locked python -m doctest README.md
