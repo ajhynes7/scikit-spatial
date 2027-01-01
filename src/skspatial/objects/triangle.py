@@ -415,7 +415,9 @@ class Triangle(_BaseSpatial):
         else:
             raise ValueError("The vertex must be 'A', 'B', or 'C'.")
 
-        return math.acos(arg)
+        # Rounding error can push the argument just outside [-1, 1]
+        # for a very flat triangle, where the angle is near 0 or pi.
+        return math.acos(min(1.0, max(-1.0, arg)))
 
     def centroid(self) -> Point:
         """

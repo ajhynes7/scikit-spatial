@@ -196,3 +196,11 @@ def test_orthocenter_3d(offset):
     for i in range(3):
         side = points[(i + 2) % 3] - points[(i + 1) % 3]
         assert np.dot(orthocenter - points[i], side) == pytest.approx(0, abs=1e-6)
+
+
+def test_angle_flat_triangle():
+    """Rounding error must not push the acos argument outside [-1, 1]."""
+    triangle = Triangle([0, 0], [1, 0], [0.3, 1e-9])
+
+    assert triangle.angle('A') == pytest.approx(0, abs=1e-8)
+    assert triangle.angle('C') == pytest.approx(np.pi, abs=1e-8)
