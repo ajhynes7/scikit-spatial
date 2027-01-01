@@ -96,7 +96,12 @@ class Vector(_BaseArray1D):
         Vector([ 4,  6, -1])
 
         """
-        array_vector_ab = np.subtract(point_b, point_a)
+        # A displacement can be negative even if both coordinates are unsigned.
+        a, b = np.asarray(point_a), np.asarray(point_b)
+        if a.dtype.kind in "iu" and b.dtype.kind in "iu" and max(a.itemsize, b.itemsize) <= 4:
+            return cls(np.subtract(b, a, dtype=np.int64))
+
+        array_vector_ab = np.subtract(b, a)
 
         return cls(array_vector_ab)
 
