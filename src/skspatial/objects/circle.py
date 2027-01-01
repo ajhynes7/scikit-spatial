@@ -338,23 +338,16 @@ class Circle(_BaseSphere):
         ValueError: The line does not intersect the circle.
 
         """
-        # Two points on the line.
-        point_1 = line.point
-        point_2 = point_1 + line.direction.unit()
-
-        # Translate the points on the line to mimic the circle being centered on the origin.
-        point_translated_1 = point_1 - self.point
-        point_translated_2 = point_2 - self.point
-
-        x_1, y_1 = point_translated_1
-        x_2, y_2 = point_translated_2
-
-        d_x = x_2 - x_1
-        d_y = y_2 - y_1
+        # Avoid constructing a second point one unit away at the world origin's scale.
+        x_1, y_1 = line.point - self.point
+        # A power-of-two scale preserves exact direction ratios at tangencies.
+        dx, dy = line.direction
+        exponent = math.frexp(max(abs(float(dx)), abs(float(dy))))[1]
+        d_x, d_y = math.ldexp(dx, -exponent), math.ldexp(dy, -exponent)
 
         # Pre-compute variables common to x and y equations.
         d_r_squared = d_x**2 + d_y**2
-        determinant = x_1 * y_2 - x_2 * y_1
+        determinant = x_1 * d_y - d_x * y_1
         discriminant = self.radius**2 * d_r_squared - determinant**2
 
         if discriminant < 0:
