@@ -20,6 +20,11 @@ def test_from_points(array_a, array_b, vector_expected):
     assert_array_equal(Vector.from_points(array_a, array_b), vector_expected)
 
 
+def test_unit_large_components():
+    np.testing.assert_allclose(Vector([3.e200, 4.e200]).unit(), [.6, .8])
+    np.testing.assert_allclose(Vector([2e-162, 2e-162]).unit(), np.full(2, np.sqrt(.5)))
+
+
 @pytest.mark.parametrize(
     ("array", "array_unit_expected"),
     [

@@ -171,11 +171,16 @@ class Vector(_BaseArray1D):
 
         """
         magnitude = self.norm()
+        if 0 < magnitude < math.inf and magnitude >= math.sqrt(np.finfo(magnitude.dtype).tiny):
+            return cast(Vector, self / magnitude)
 
-        if magnitude == 0:
+        # Squaring can overflow or underflow even for a normalizable vector.
+        scale = np.max(np.abs(self.to_array()))
+        if scale == 0:
             raise ValueError("The magnitude must not be zero.")
 
-        return cast(Vector, self / magnitude)
+        scaled = self / scale
+        return cast(Vector, scaled / scaled.norm())
 
     def is_zero(self, **kwargs: float) -> bool:
         """
