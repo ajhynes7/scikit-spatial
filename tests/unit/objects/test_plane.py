@@ -562,3 +562,8 @@ def test_to_mesh_nearly_vertical(normal, normal_noisy):
     mesh_expected = Plane([1, 20, 300], normal).to_mesh()
 
     np.testing.assert_allclose(mesh, mesh_expected)
+
+
+def test_project_vector_distant_anchor():
+    plane = Plane([2.**55, 0., 0.], [0., 0., 1.])
+    np.testing.assert_allclose(plane.project_vector([1., 2., 3.]), [1., 2., 0.])
