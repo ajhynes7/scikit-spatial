@@ -627,9 +627,9 @@ class Vector(_BaseArray1D):
         if self.dimension != 2 or vector_other.dimension != 2:
             raise ValueError("The vectors must be 2D.")
 
-        product = np.cross(vector_other.set_dimension(3), self.set_dimension(3))
-
-        return int(np.sign(product[2]))
+        # Use Python integers for integer coordinates to avoid modular arithmetic.
+        determinant = vector_other.item(0) * self.item(1) - vector_other.item(1) * self.item(0)
+        return int(determinant > 0) - int(determinant < 0)
 
     def scalar_projection(self, other: array_like) -> np.float64:
         """
