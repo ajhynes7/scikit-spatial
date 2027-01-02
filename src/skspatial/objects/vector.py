@@ -338,9 +338,27 @@ class Vector(_BaseArray1D):
         np.float64(180.0)
 
         """
-        cos_theta = self.cosine_similarity(other)
+        # Use the chord lengths of the two unit directions. Unlike acos,
+        # atan2 preserves small angles at either end of the range.
+        u = np.asarray(self, dtype=float)
+        v = np.asarray(Vector(other), dtype=float)
+        if u.shape != v.shape:
+            raise ValueError("The vectors must have the same dimension.")
 
-        return math.acos(cos_theta)
+        def direction(x):
+            length = math.sqrt(x.dot(x))
+            # Squaring can overflow or lose precision in the subnormal range.
+            if not 1e-153 <= length < math.inf:
+                peak = np.max(np.abs(x))
+                if peak == 0:
+                    raise ValueError("The vectors must have non-zero magnitudes.")
+                x = x / peak
+                length = math.sqrt(x.dot(x))
+            return x / length
+
+        u = direction(u)
+        v = direction(v)
+        return 2 * math.atan2(np.linalg.norm(u - v), np.linalg.norm(u + v))
 
     @np_float
     def angle_signed(self, other: array_like) -> float:

@@ -95,6 +95,12 @@ def test_cosine_similarity_failure(array_u, array_v):
         Vector(array_u).cosine_similarity(array_v)
 
 
+def test_angle_between_small_angle():
+    np.testing.assert_allclose(Vector([1., 0.]).angle_between([1., 1.e-9]), np.arctan(1.e-9))
+    v = Vector(np.array([1., 1.], dtype=np.float32))
+    np.testing.assert_allclose(v.angle_between(3 * v), 0., atol=1e-14)
+
+
 @pytest.mark.parametrize(
     ("array_u", "array_v", "angle_expected"),
     [
