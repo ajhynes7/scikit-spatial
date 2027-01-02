@@ -291,3 +291,12 @@ def test_intersect_line_failure(circle, line):
 
     with pytest.raises(ValueError, match=message_expected):
         circle.intersect_line(line)
+
+
+def test_intersect_line_large_translation():
+    center = [2.**55, 0.]
+    points = Circle(center, 16.).intersect_line(Line(center, [1., 0.]))
+    offsets = np.array(points) - center
+    np.testing.assert_equal(offsets[np.argsort(offsets[:, 0])], [[-16., 0.], [16., 0.]])
+    tangent = Line([304., -397.], [-3., 4.])
+    np.testing.assert_allclose(Circle([0., 0.], 5.).intersect_line(tangent), [[4., 3.], [4., 3.]])
