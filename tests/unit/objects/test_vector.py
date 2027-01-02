@@ -230,6 +230,12 @@ def test_is_parallel(array_u, array_v, bool_expected):
     assert vector_u.is_parallel(array_v) is bool_expected
 
 
+def test_side_vector_narrow_integers():
+    a = Vector(np.array([100, 0], dtype=np.int8))
+    b = Vector(np.array([0, 2], dtype=np.int8))
+    assert a.side_vector(b) == a.side_vector(b.astype(float)), 'orientation changed with the dtype'
+
+
 @pytest.mark.parametrize(
     ("array_a", "array_b", "value_expected"),
     [
