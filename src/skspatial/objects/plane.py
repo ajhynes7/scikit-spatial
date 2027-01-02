@@ -326,10 +326,18 @@ class Plane(_BaseLinePlane, _ToPointsMixin):
         Vector([ 2., -2.,  2.])
 
         """
-        point_in_space = self.point + vector
-        point_on_plane = self.project_point(point_in_space)
+        # A displacement has no origin. Promote both dot products before
+        # multiplying so neither the numerator nor the squared norm wraps.
+        values = np.asarray(vector)
+        dtype = np.result_type(self.normal, values, np.float64)
+        normal = np.asarray(self.normal, dtype=dtype)
+        values = np.asarray(values, dtype=dtype)
+        squared = normal.dot(normal)
+        if not 1e-300 <= squared < np.inf:
+            normal = normal / np.max(np.abs(normal))
+            squared = normal.dot(normal)
 
-        return Vector.from_points(self.point, point_on_plane)
+        return Vector(values - normal * (normal.dot(values) / squared))
 
     def project_line(self, line: Line, **kwargs: float) -> Line:
         """
