@@ -6,6 +6,12 @@ from numpy.testing import assert_array_equal
 from skspatial.objects import Vector
 
 
+def test_from_points_unsigned_coordinates():
+    a = np.array([250, 4], dtype=np.uint8)
+    b = np.array([2, 7], dtype=np.uint8)
+    np.testing.assert_array_equal(Vector.from_points(a, b), [-248, 3])
+
+
 @pytest.mark.parametrize(
     ("array_a", "array_b", "vector_expected"),
     [
