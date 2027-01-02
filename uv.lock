@@ -3632,7 +3632,7 @@ docs = [
     { name = "setuptools", specifier = "==69.0.3" },
     { name = "sphinx", specifier = "==6.2.0" },
     { name = "sphinx-bootstrap-theme", specifier = "==0.8.1" },
-    { name = "sphinx-gallery", specifier = "==0.9.0" },
+    { name = "sphinx-gallery", specifier = "==0.18.0" },
 ]
 
 [[package]]
@@ -4025,12 +4025,19 @@ wheels = [
 
 [[package]]
 name = "sphinx-gallery"
-version = "0.9.0"
+version = "0.18.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
+    { name = "pillow", version = "10.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.9'" },
+    { name = "pillow", version = "11.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.9.*'" },
+    { name = "pillow", version = "12.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
+    { name = "pillow", version = "13.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "sphinx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/40/6e/c494d573669eb6a581d7c270b7efd9c1244086f818b9a6e767d6a2adfeda/sphinx-gallery-0.9.0.tar.gz", hash = "sha256:14a2ecbfc172a5623f11d1cb9a5a9e21d5e2e65b76bb6f2174ca8a544f86fe93", size = 6530860, upload-time = "2021-04-25T05:39:25.89Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ac/84/e4b4cde6ea2f3a1dd7d523dcf28260e93999b4882cc352f8bc6a14cbd848/sphinx_gallery-0.18.0.tar.gz", hash = "sha256:4b5b5bc305348c01d00cf66ad852cfd2dd8b67f7f32ae3e2820c01557b3f92f9", size = 466371, upload-time = "2024-10-09T06:01:28.005Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a3/f3/8fd1ef84f318d404dcd713c54647e616d93396beb28db216e281ba86d728/sphinx_gallery-0.18.0-py3-none-any.whl", hash = "sha256:54317366e77b182672797e5b46ab13cca9a27eafc3142c59dc4c211d4afe3420", size = 448725, upload-time = "2024-10-09T06:01:25.93Z" },
+]
 
 [[package]]
 name = "sphinxcontrib-applehelp"

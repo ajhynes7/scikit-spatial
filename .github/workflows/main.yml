@@ -45,7 +45,6 @@ jobs:
         run: uv run --locked --extra plotting pytest --doctest-modules src/
 
       - name: Build documentation
-        if: matrix.python-version == '3.11'
         run: uv run --locked --extra plotting --group docs sphinx-build docs/source/ docs/build/
 
       - name: Upload coverage report to codecov

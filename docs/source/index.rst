@@ -30,7 +30,7 @@ Most of the computations fall into the following categories:
 - Fitting
 - Transformation
 
-The spatial objects can also be visualized on 2D or 3D plots using `matplotlib <https://matplotlib.org/>`_. See :ref:`plotting` for a brief introduction and the :ref:`sphx_glr_gallery` for full examples with code.
+The spatial objects can also be visualized on 2D or 3D plots using `matplotlib <https://matplotlib.org/>`_. See :ref:`plotting` for a brief introduction and the :doc:`gallery/index` for full examples with code.
 
 The library has four main objectives:
 
